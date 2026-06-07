@@ -1,0 +1,156 @@
+fdf
+dsf
+sd
+f
+ds
+falsesdf
+__SIZEOF_FLOAT128__sff
+dsf
+signedf
+dsf
+falsesdf
+sfd
+fsd
+sfd
+
+
+fdfdfffdfdfd
+
+
+#include "get_next_line.h"
+
+char *ft_strchr(char *s, int c)
+{
+	if (!s)
+		return NULL;
+  int i = 0;
+  while(s[i])
+  {
+	if (s[i] == (char)c)
+		return (&s[i]);
+	i++;
+  }
+  return NULL;
+}
+
+void *ft_memcpy(void *dest, const void *src, size_t n)
+{
+	size_t i = 0;
+	while(i < n)
+	{
+		((char *)dest)[i] = ((char *)src)[i];
+		i++;
+	}
+	return dest;
+}
+
+size_t ft_strlen(char *s)
+{
+	int len = 0;
+	while (s[len])
+		len++;
+  return len;
+}
+
+int str_append_mem(char **s1, char *s2, size_t size2)
+{
+	size_t	size1;
+	if (*s1)
+		size1 = ft_strlen(*s1);
+	else 
+		size1 = 0;
+	char *tmp = malloc(size2 + size1 + 1);
+	if (!tmp)
+		return 0;
+	if (*s1)
+		ft_memcpy(tmp, *s1, size1);
+	ft_memcpy(tmp + size1, s2, size2);
+	tmp[size1 + size2] = '\0';
+	free(*s1);
+	*s1 = tmp;
+	return 1; 
+}
+
+int str_append_str(char **s1, char *s2)
+{
+	size_t	size2 = ft_strlen(s2);
+	return str_append_mem(s1, s2, size2);
+}
+
+void *ft_memmove(void *dest, const void *src, size_t n)
+{
+	size_t i;
+	if (!dest || !src)
+		return (NULL);
+	if (dest > src)
+	{
+		i = n;
+		while (i > 0)
+		{
+			i--;
+			((char *)dest)[i] = ((char *)src)[i];
+		}
+	}
+	else if (dest < src)
+	{	
+		i = 0;
+		while (i < n)
+		{
+			((char *)dest)[i] = ((char *)src)[i];
+			i++;
+		}
+	}
+	return dest;
+}
+
+char *get_next_line(int fd)
+{
+	static char b[BUFFER_SIZE + 1] = "";
+	char *ret = NULL;
+	char *tmp;
+	int	read_bytes;
+
+	while(1)
+	{
+		tmp = ft_strchr(b, '\n');
+		if (tmp)
+		{
+			if (!str_append_mem(&ret, b, tmp - b + 1))
+				return (NULL);
+			ft_memmove(b, tmp + 1, ft_strlen(tmp + 1) + 1);
+			return (ret);
+		}
+		if (!str_append_str(&ret, b))
+			return NULL;
+		read_bytes = read(fd, b, BUFFER_SIZE);
+		if (read_bytes <= 0)
+		{
+			b[0] = '\0';
+			if (ret && *ret)
+				return ret;
+			free(ret);
+			return NULL;
+		}
+		b[read_bytes] = '\0';
+	}
+}
+
+int main(void)
+{
+    int     fd;
+    char    *linha;
+
+    fd = open("test.txt", O_RDONLY); // Garante que o ficheiro se chama test.txt ou teste.txt
+    if (fd == -1)
+        return (1);
+
+    // Adiciona o printf aqui dentro para veres a magia acontecer:
+    while ((linha = get_next_line(fd)) != NULL)
+    {
+        printf("%s", linha); 
+        free(linha);
+    }
+    
+    close(fd);
+    return (0);
+}
